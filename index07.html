@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة بناء القدرات والتعلم - جمعية سيهات</title>
+    
+    <!-- React & Tailwind CSS -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Libraries for Export (PDF & Excel) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <!-- Font Awesome Icons & Fonts -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a5c96',      /* الأزرق الملكي الراقي */
+                        primaryLight: '#2e7cb6', /* أزرق فاتح مشرق */
+                        gold: '#c2922e',         /* الذهبي الفاخر */
+                        skyLight: '#e8f4f8',     /* أزرق سماوي هادئ جداً */
+                        beige: '#f4ede1',        /* بيج رمادي دافئ */
+                        blueMid: '#487fa8',      /* أزرق متوسط */
+                        blueAlt: '#2eabc1'       /* أزرق حيوي */
+                    },
+                    fontFamily: {
+                        sans: ['"Janna LT"', 'Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Janna LT', 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #f0f7f9 0%, #e1eef2 50%, #f4ede1 100%);
+            color: #1a5c96;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        /* الزخرفة الهندسية الدائرية في الخلفية */
+        .circular-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg stroke='%231a5c96' stroke-width='0.5' fill='none' fill-opacity='0.02' stroke-opacity='0.08'%3E%3Ccircle cx='70' cy='70' r='60'/%3E%3Ccircle cx='70' cy='70' r='50'/%3E%3Ccircle cx='70' cy='70' r='40'/%3E%3Ccircle cx='70' cy='70' r='30'/%3E%3Ccircle cx='10' cy='70' r='60'/%3E%3Ccircle cx='130' cy='70' r='60'/%3E%3Ccircle cx='70' cy='10' r='60'/%3E%3Ccircle cx='70' cy='130' r='60'/%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        /* تأثير البطاقات الزجاجية الفاخرة */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(194, 146, 46, 0.25);
+            box-shadow: 0 15px 35px -10px rgba(26, 92, 150, 0.12);
+        }
+
+        /* حقول الإدخال */
+        .premium-input {
+            background-color: #ffffff;
+            border: 1.5px solid rgba(26, 92, 150, 0.2);
+            color: #1a5c96;
+            border-radius: 6px; 
+            transition: all 0.3s ease;
+        }
+        .premium-input:focus {
+            border-color: #c2922e;
+            box-shadow: 0 0 0 3px rgba(194, 146, 46, 0.18);
+            background-color: #ffffff;
+        }
+
+        /* --- تنسيقات الطباعة وتصدير الـ PDF الرسمية --- */
+        @media print {
+            body * { visibility: hidden; }
+            #print-section, #print-section * { visibility: visible; }
+            #print-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            @page {
+                margin-top: 4.5cm; /* الفراغ الرسمي المطلوب 4.50 سم */
+                margin-bottom: 2.5cm;
+            }
+            .no-print { display: none !important; }
+            .print-header-space { height: 4.5cm !important; display: block !important; }
+            .print-footer-info { display: block !important; position: fixed; bottom: 0; left: 0; width: 100%; text-align: center; font-size: 10px; color: #666; padding-top: 10px; border-top: 1px solid #ccc; }
+        }
+
+        /* فئة مخصصة لتصدير PDF لضمان شكل الورقة الرسمية */
+        .pdf-export-mode {
+            padding: 4.5cm 2cm 2cm 2cm !important;
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            width: 210mm !important; /* A4 width */
+            min-height: 297mm !important; /* A4 height */
+            box-sizing: border-box;
+        }
+
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f7f9; }
+        ::-webkit-scrollbar-thumb { background: #c2922e; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #dbcdaf; }
+    </style>
+</head>
+<body class="circular-pattern min-h-screen flex flex-col">
+    <div id="root" class="flex-grow flex flex-col"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const DEFAULT_DATA = {
+            irtiqaServices: ['رسوم دراسية', 'رسوم مواصلات جامعة', 'رسوم سكن جامعة'],
+            universities: ['جامعة الملك فهد للبترول والمعادن', 'جامعة الإمام عبدالرحمن بن فيصل', 'جامعة الملك فيصل', 'كلية الجبيل الصناعية', 'معهد الإدارة العامة', 'جامعة أم القرى', 'جامعة الملك سعود', 'جامعة الملك عبدالعزيز', 'جامعة الأمير محمد بن فهد'],
+            majors: ['هندسة البرمجيات', 'علوم الحاسب', 'الطب البشري', 'الهندسة الميكانيكية', 'إدارة الأعمال', 'المحاسبة', 'نظم المعلومات الإدارية', 'التصميم الداخلي', 'الهندسة الكهربائية'],
+            semesters: ['الفصل الدراسي الأول', 'الفصل الدراسي الثاني', 'الفصل الصيفي'],
+            academicYears: ['1446-1447', '1447-1448', '1448-1449'],
+            stages: ['الابتدائية', 'المتوسطة', 'الثانوية'],
+            grades: {
+                'الابتدائية': ['ثالث ابتدائي', 'رابع ابتدائي', 'خامس ابتدائي', 'سادس ابتدائي'],
+                'المتوسطة': ['أول متوسط', 'ثاني متوسط', 'ثالث متوسط'],
+                'الثانوية': ['أول ثانوي', 'ثاني ثانوي', 'ثالث ثانوي']
+            }
+        };
+
+        const exportToPDF = async (elementId, filename) => {
+            const element = document.getElementById(elementId);
+            if(!element) return;
+            
+            // إضافة كلاسات تحاكي ورقة A4 مع هوامش رسمية (4.5 سم من الأعلى)
+            element.classList.add('pdf-export-mode');
+            const originalBorder = element.style.border;
+            const originalShadow = element.style.boxShadow;
+            element.style.border = 'none';
+            element.style.boxShadow = 'none';
+            
+            // إظهار تذييل الصفحة الخاص بالطباعة
+            const printFooter = element.querySelector('.print-footer-export');
+            if(printFooter) printFooter.style.display = 'block';
+
+            try {
+                const canvas = await html2canvas(element, { scale: 2, useCORS: true });
+                const imgData = canvas.toDataURL('image/png');
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                pdf.save(`${filename}.pdf`);
+            } catch (err) {
+                console.error("PDF Export Error: ", err);
+            } finally {
+                element.classList.remove('pdf-export-mode');
+                element.style.border = originalBorder;
+                element.style.boxShadow = originalShadow;
+                if(printFooter) printFooter.style.display = 'none';
+            }
+        };
+
+        const exportTableToExcel = (tableId, filename) => {
+            const table = document.getElementById(tableId);
+            const wb = XLSX.utils.table_to_book(table, { sheet: "البيانات" });
+            XLSX.writeFile(wb, `${filename}.xlsx`);
+        };
+
+        // نافذة الإشعارات المخصصة
+        const ToastModal = ({ message, onClose }) => (
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm no-print">
+                <div className="bg-white rounded-lg shadow-2xl p-6 max-w-sm w-full mx-4 border-t-4 border-gold text-right transform transition-all">
+                    <div className="flex items-center gap-3 mb-4 text-primary">
+                        <i className="fas fa-info-circle text-2xl text-gold"></i>
+                        <h4 className="font-black text-base">إشعار من النظام</h4>
+                    </div>
+                    <p className="text-xs font-bold text-slate-600 mb-6 leading-relaxed">{message}</p>
+                    <button onClick={onClose} className="w-full bg-primary hover:bg-primaryLight text-white py-2 rounded text-xs font-black transition">
+                        حسناً، فهمت
+                    </button>
+                </div>
+            </div>
+        );
+
+        // نافذة التأكيد المخصصة (للحذف)
+        const ConfirmModal = ({ message, onConfirm, onCancel }) => (
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm no-print">
+                <div className="bg-white rounded-lg shadow-2xl p-6 max-w-sm w-full mx-4 border-t-4 border-red-500 text-right transform transition-all">
+                    <div className="flex items-center gap-3 mb-4 text-red-600">
+                        <i className="fas fa-exclamation-triangle text-2xl"></i>
+                        <h4 className="font-black text-base">تأكيد الإجراء</h4>
+                    </div>
+                    <p className="text-xs font-bold text-slate-600 mb-6 leading-relaxed">{message}</p>
+                    <div className="flex gap-3">
+                        <button onClick={onConfirm} className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2.5 rounded text-xs font-black transition shadow">
+                            نعم، تأكيد
+                        </button>
+                        <button onClick={onCancel} className="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 py-2.5 rounded text-xs font-black transition shadow">
+                            إلغاء
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const Header = ({ view, setView }) => (
+            <header className="bg-gradient-to-l from-primary to-primaryLight shadow-lg border-b-4 border-gold relative z-20 min-h-[90px] flex items-center no-print">
+                <div className="container mx-auto px-6 flex justify-between items-center w-full max-w-[1280px]">
+                    <div className="flex flex-col cursor-pointer" onClick={() => setView('home')}>
+                        <h1 className="text-lg md:text-2xl font-black text-white hover:text-gold transition duration-200 tracking-wide">
+                            جمعية سيهات للخدمات الاجتماعية
+                        </h1>
+                    </div>
+                    <nav className="flex gap-4 items-center">
+                        {view !== 'home' && (
+                            <button 
+                                onClick={() => setView('home')} 
+                                className="bg-gold hover:bg-gold/90 text-white px-5 py-2.5 rounded font-black transition flex items-center gap-2 text-xs md:text-sm shadow-md"
+                            >
+                                <i className="fas fa-home"></i>
+                                <span>العودة للرئيسية</span>
+                            </button>
+                        )}
+                        <button 
+                            onClick={() => setView('admin')} 
+                            className="bg-white/15 text-white hover:bg-gold hover:text-white px-5 py-2.5 rounded font-black transition flex items-center gap-2 text-xs md:text-sm shadow-md hidden md:flex"
+                        >
+                            <i className="fas fa-lock text-xs"></i>
+                            <span>الإدارة</span>
+                        </button>
+                    </nav>
+                </div>
+            </header>
+        );
+
+        const Footer = () => (
+            <footer className="bg-gradient-to-r from-primary to-primaryLight border-t-4 border-gold relative overflow-hidden mt-auto text-white no-print">
+                <div className="absolute inset-0 opacity-10 circular-pattern"></div>
+                <div className="container mx-auto px-6 py-10 relative z-10 max-w-[1280px]">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-right mb-8">
+                        <div>
+                            <h3 className="text-gold font-bold text-lg mb-4 border-b border-white/20 pb-2 inline-block">جمعية سيهات للخدمات الاجتماعية</h3>
+                            <p className="text-xs leading-relaxed text-slate-200 font-medium">
+                                تأسست جمعية سيهات للخدمات الاجتماعية (سعادة) لتقديم الرعاية والدعم المتكامل للمجتمع، ونهدف من خلال برامج بناء القدرات والتعلم إلى تمكين الطلاب المتميزين وتسهيل مسيرتهم الأكاديمية باحترافية عالية وموثوقية.
+                            </p>
+                        </div>
+                        <div className="flex flex-col items-start md:items-center">
+                            <div className="text-right">
+                                <h3 className="text-gold font-bold text-lg mb-4 border-b border-white/20 pb-2 inline-block">روابط سريعة</h3>
+                                <ul className="space-y-2 text-xs text-slate-200 font-medium">
+                                    <li><a href="#" className="hover:text-gold transition"><i className="fas fa-chevron-left text-[10px] ml-2 text-gold"></i>عن الجمعية (سعادة)</a></li>
+                                    <li><a href="#" className="hover:text-gold transition"><i className="fas fa-chevron-left text-[10px] ml-2 text-gold"></i>البوابات الخدمية الإلكترونية</a></li>
+                                    <li><a href="#" className="hover:text-gold transition"><i className="fas fa-chevron-left text-[10px] ml-2 text-gold"></i>سياسة الاستحقاق والدعم المالي</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 className="text-gold font-bold text-lg mb-4 border-b border-white/20 pb-2 inline-block">قنوات التواصل</h3>
+                            <ul className="space-y-3 text-xs text-slate-200 font-medium">
+                                <li className="flex items-center gap-3"><i className="fas fa-phone bg-white/10 p-2 rounded w-8 h-8 flex items-center justify-center text-gold"></i> 0138561062</li>
+                                <li className="flex items-center gap-3"><i className="fas fa-envelope bg-white/10 p-2 rounded w-8 h-8 flex items-center justify-center text-gold"></i> ssinfo@saihatss.org</li>
+                                <li className="flex items-start gap-3"><i className="fas fa-map-marker-alt bg-white/10 p-2 rounded w-8 h-8 flex items-center justify-center text-gold mt-0.5"></i> سيهات، محافظة القطيف، حي المنتزه</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center text-[11px] text-slate-300 font-bold">
+                        <p>2026 جميع الحقوق محفوظة لجمعية سيهات للخدمات الاجتماعية (سعادة).</p>
+                        <p className="mt-2 md:mt-0 bg-white/10 px-3 py-1.5 rounded text-gold">بوابة بناء القدرات والتعلم – النسخة الإدارية 1.0.0</p>
+                    </div>
+                </div>
+            </footer>
+        );
+
+        const HomeView = ({ setView }) => (
+            <div className="flex-grow flex flex-col">
+                {/* Hero Section - تصميم المستطيل الجديد المطلوب */}
+                <div className="bg-gradient-to-br from-primary via-primaryLight to-blueMid py-16 px-6 text-center shadow-2xl relative overflow-hidden border-b-4 border-gold">
+                    <div className="absolute inset-0 opacity-10 circular-pattern"></div>
+                    <div className="max-w-4xl mx-auto relative z-10">
+                        {/* المستطيل الزجاجي المنفصل لاسم البرنامج وتعريفه */}
+                        <div className="bg-white/95 backdrop-blur-md rounded-xl p-8 md:p-12 shadow-2xl border-x-4 border-gold border-t border-b border-primary/10">
+                            <p className="text-gold font-bold text-xs md:text-sm mb-3 tracking-widest uppercase inline-block border-b border-primary/10 pb-1">الرعاية والتمكين التعليمي</p>
+                            <h2 className="text-3xl md:text-5xl font-black mb-6 leading-tight text-primary">
+                                برنامج <span className="text-gold">بناء القدرات والتعلم</span>
+                            </h2>
+                            <p className="text-sm md:text-base text-slate-700 font-bold leading-loose max-w-3xl mx-auto">
+                                نظام متطور وشامل لإدارة ودعم التحصيل الأكاديمي - تم تصميمه لتمكين الطلاب المتميزين وتسهيل خدمات الدعم والمساهمات المالية برعاية واحترافية عالية من جمعية سيهات للخدمات الاجتماعية (سعادة).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* شريط الخدمات المتاحة */}
+                <div className="bg-white text-primary py-6 text-center shadow-md border-b border-primary/10 relative overflow-hidden">
+                    <div className="absolute inset-0 opacity-5 circular-pattern"></div>
+                    <h3 className="text-xl md:text-2xl font-black tracking-wide relative z-10 flex items-center justify-center gap-2">
+                        <i className="fas fa-layer-group text-gold"></i> الخدمات الإلكترونية المتاحة
+                    </h3>
+                    <p className="text-slate-500 text-xs mt-2 font-bold relative z-10">يرجى اختيار البوابة أو الخدمة المطلوبة من الخيارات أدناه للبدء</p>
+                </div>
+
+                {/* شبكة البوابات */}
+                <div className="container mx-auto px-6 py-12 flex-grow flex items-center justify-center max-w-[1280px]">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
+                        {/* 1. Irtiqa */}
+                        <div onClick={() => setView('irtiqa')} className="glass-card rounded-lg p-6 text-center cursor-pointer transform hover:-translate-y-2 transition duration-300 group border-r-4 border-gold">
+                            <div className="w-16 h-16 mx-auto bg-skyLight text-primary rounded flex items-center justify-center text-2xl mb-4 group-hover:bg-gold group-hover:text-white transition shadow-md">
+                                <i className="fas fa-graduation-cap"></i>
+                            </div>
+                            <h4 className="text-lg font-black text-primary mb-2">برنامج ارتقاء</h4>
+                            <p className="text-xs text-[#4a5568] mb-4 h-12 flex items-center justify-center font-bold px-2">بوابة دعم الرسوم الدراسية بحاسبة استحقاق ذكية حسب المعدلات</p>
+                            <button className="bg-primary/10 text-primary w-full py-2.5 rounded text-xs font-black group-hover:bg-primary group-hover:text-white transition shadow-sm">دخول البوابة <i className="fas fa-arrow-left ml-1 text-[10px]"></i></button>
+                        </div>
+
+                        {/* 2. Tomouh */}
+                        <div onClick={() => setView('tomouh')} className="glass-card rounded-lg p-6 text-center cursor-pointer transform hover:-translate-y-2 transition duration-300 group border-r-4 border-blueAlt">
+                            <div className="w-16 h-16 mx-auto bg-skyLight text-blueAlt rounded flex items-center justify-center text-2xl mb-4 group-hover:bg-blueAlt group-hover:text-white transition shadow-lg">
+                                <i className="fas fa-medal"></i>
+                            </div>
+                            <h4 className="text-lg font-black text-primary mb-2">برنامج طموح</h4>
+                            <p className="text-xs text-[#4a5568] mb-4 h-12 flex items-center justify-center font-bold px-2">مكافأة التفوق للطلاب المتميزين من الثالث الابتدائي إلى الثانوي</p>
+                            <button className="bg-primary/10 text-primary w-full py-2.5 rounded text-xs font-black group-hover:bg-blueAlt group-hover:text-white transition shadow-sm">دخول البوابة <i className="fas fa-arrow-left ml-1 text-[10px]"></i></button>
+                        </div>
+
+                        {/* 3. Records */}
+                        <div onClick={() => setView('records')} className="glass-card rounded-lg p-6 text-center cursor-pointer transform hover:-translate-y-2 transition duration-300 group border-r-4 border-blueMid">
+                            <div className="w-16 h-16 mx-auto bg-skyLight text-blueMid rounded flex items-center justify-center text-2xl mb-4 group-hover:bg-blueMid group-hover:text-white transition shadow-lg">
+                                <i className="fas fa-file-invoice-dollar"></i>
+                            </div>
+                            <h4 className="text-lg font-black text-primary mb-2">سجلات البرامج</h4>
+                            <p className="text-xs text-[#4a5568] mb-4 h-12 flex items-center justify-center font-bold px-2">استعراض وإدارة السجلات وتصدير التقارير الرسمية مباشرة</p>
+                            <button className="bg-primary/10 text-primary w-full py-2.5 rounded text-xs font-black group-hover:bg-blueMid group-hover:text-white transition shadow-sm">إدارة السجلات <i className="fas fa-arrow-left ml-1 text-[10px]"></i></button>
+                        </div>
+
+                        {/* 4. Admin Management */}
+                        <div onClick={() => setView('admin')} className="glass-card rounded-lg p-6 text-center cursor-pointer transform hover:-translate-y-2 transition duration-300 group border-r-4 border-beige">
+                            <div className="w-16 h-16 mx-auto bg-skyLight text-slate-500 rounded flex items-center justify-center text-2xl mb-4 group-hover:bg-beige group-hover:text-primary transition shadow-lg">
+                                <i className="fas fa-sliders-h"></i>
+                            </div>
+                            <h4 className="text-lg font-black text-primary mb-2">مدير الإدارة</h4>
+                            <p className="text-xs text-[#4a5568] mb-4 h-12 flex items-center justify-center font-bold px-2">لوحة تحكم لتعديل خيارات القوائم المنسدلة وإدارة قواعد البيانات</p>
+                            <button className="bg-primary/10 text-primary w-full py-2.5 rounded text-xs font-black group-hover:bg-primary group-hover:text-white transition shadow-sm">دخول الإدارة <i className="fas fa-arrow-left ml-1 text-[10px]"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const IrtiqaView = ({ setView, appData, saveRecord }) => {
+            const [formData, setFormData] = useState({
+                studentName: '', fileNumber: '', service: '', university: '', major: '',
+                semester: '', academicYear: '', gpaSystem: '5', gpa: '', amount: ''
+            });
+            const [result, setResult] = useState(null);
+
+            const handleChange = (e) => setFormData({...formData, [e.target.name]: e.target.value});
+
+            const calculateIrtiqa = (e) => {
+                e.preventDefault();
+                const gpa = parseFloat(formData.gpa);
+                const amount = parseFloat(formData.amount);
+                const sys = parseInt(formData.gpaSystem);
+                
+                if(isNaN(gpa) || isNaN(amount)) return;
+
+                let percentage = 0;
+                let status = "غير مستحق";
+
+                if (sys === 5) {
+                    if (gpa >= 4.75) percentage = 100;
+                    else if (gpa >= 4.50) percentage = 75;
+                    else if (gpa >= 4.00) percentage = 50;
+                    else if (gpa >= 3.00) percentage = 25;
+                } else if (sys === 4) {
+                    if (gpa >= 3.75) percentage = 100;
+                    else if (gpa >= 3.50) percentage = 75;
+                    else if (gpa >= 3.00) percentage = 50;
+                    else if (gpa >= 2.00) percentage = 25;
+                }
+
+                if(percentage > 0) status = "مستحق";
+
+                const discount = (amount * percentage) / 100;
+                const finalAmount = amount - discount;
+                
+                const res = { 
+                    ...formData, percentage, finalAmount, discount, status, 
+                    program: 'ارتقاء', date: new Date().toLocaleDateString('ar-SA'),
+                    id: Date.now() // Unique ID for editing/deleting
+                };
+                setResult(res);
+                saveRecord('irtiqa', res);
+            };
+
+            return (
+                <div className="container mx-auto px-6 py-8 flex-grow max-w-[1280px]">
+                    <div className="flex justify-between items-center mb-6 no-print">
+                        <h2 className="text-xl md:text-3xl font-black text-primary border-r-4 border-gold pr-4">برنامج ارتقاء - بوابة دعم الرسوم الدراسية</h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        {/* Right Form panel */}
+                        <div className="lg:col-span-2 glass-card p-8 rounded-xl border-t-4 border-gold">
+                            <form onSubmit={calculateIrtiqa} className="grid grid-cols-1 md:grid-cols-2 gap-5 no-print">
+                                <div>
+                                    <label className="block text-xs font-black text-primary mb-1.5">اسم الطالب/ة الرباعي</label>
+                                    <input type="text" name="studentName" required onChange={handleChange} className="w-full p-2.5 premium-input outline-none text-sm font-semibold" />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-black text-primary mb-1.5">رقم الملف</label>
+                                    <input type="text" name="fileNumber" required onChange={handleChange} className="w-full p-2.5 premium-input outline-none text-sm font-semibold" />
+                                </div>
+                                
+                                <div>
+                                    <label className="block text-xs font-black text-primary mb-1.5">الخدمة</label>
+                                    <select name="service" required onChange={handleChange} className="w-full p-2.5 premium-input outline-none text-sm font-semibold">
+                                        <option value="">اختر الخدمة</option>
+                                        {appData.irtiqaServices.map(s => <option key={s} value={s}>{s}</option>)}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-black text-primary mb-1.5">الجامعة / المعهد التعليمي</label>
+                                    <select name="university" required onChange={handleChange} className="w-full p-2.5 premium-input outline-none text-sm font-semibold">
+                                        <option value="">اختر الجامعة/المعهد</option>
+                                        {appData.universities.map(s => <option key={s} value={s}>{s}</option>)}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-black text-primary mb-1.5">التخصص</label>
+                                    <select name="major" required onChange={handleChange} className="w-full p-2.5 premium-input outline-none text-sm font-semibold">
+                                        <option value="">اختر التخصص</option>
+                                        {appData.majors.map(s => <option key={s} value={s}>{s}</option>)}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-black text-primary mb-1.5">الفصل الدراسي</label>
+                                    <select name="semester" required onChange={handleChange} className="w-full p-2.5 premium-input outline-none text-sm font-semibold">
+                                        <option value="">اختر الفصل</option>
+                                        {appData.semesters.map(s => <option key={s} value={s}>{s}</option>)}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-black text-primary mb-1.5">العام الدراسي</label>
+                                    <select name="academicYear" required onChange={handleChange} className="w-full p-2.5 premium-input outline-none text-sm font-semibold">
+                                        <option value="">اختر العام</option>
+                                        {appData.academicYears.map(s => <option key={s} value={s}>{s}</option>)}
+                                    </select>
+                                </div>
+                                
+                                <div className="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label className="block text-xs font-black text-primary mb-1.5">نظام المعدل</label>
+                                        <select name="gpaSystem" onChange={handleChange} className="w-full p-2.5 premium-input outline-none text-sm font-semibold">
+                                            <option value="5">من 5</option>
+                                            <option value="4">من 4</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-black text-primary mb-1.5">المعدل التراكمي</label>
+                                        <input type="number" step="0.01" max={formData.gpaSystem} name="gpa" required onChange={handleChange} className="w-full p-2.5 premium-input outline-none text-sm font-black text-primary" dir="ltr" />
+                                    </div>
+                                </div>
+
+                                <div className="md:col-span-2">
+                                    <label className="block text-xs font-black text-primary mb-1.5">إجمالي مبلغ الرسوم (ريال سعودي)</label>
+                                    <input type="number" name="amount" required onChange={handleChange} className="w-full p-3 premium-input outline-none text-xl font-black text-gold bg-skyLight/30" dir="ltr" />
+                                </div>
+
+                                <div className="md:col-span-2 mt-2">
+                                    <button type="submit" className="w-full bg-primary hover:bg-primaryLight text-white font-black py-3 rounded-lg shadow-md transition duration-200">
+                                        <i className="fas fa-calculator ml-2"></i> احسب قيمة الاستحقاق
+                                    </button>
+                                </div>
+                            </form>
+
+                            {/* Result Area */}
+                            {result && (
+                                <div className="mt-8 relative no-print">
+                                    <div className="flex gap-3 mb-4">
+                                        <button onClick={() => window.print()} className="flex-1 bg-white border border-primary/20 text-primary px-5 py-2.5 rounded text-sm font-black shadow-sm hover:bg-skyLight transition"><i className="fas fa-print ml-2"></i> طباعة الإشعار</button>
+                                        <button onClick={() => exportToPDF('irtiqa-result-doc', `استحقاق_ارتقاء_${result.studentName}`)} className="flex-1 bg-red-50 text-red-700 border border-red-200 px-5 py-2.5 rounded text-sm font-black shadow-sm hover:bg-red-100 transition"><i className="fas fa-file-pdf ml-2"></i> تصدير PDF</button>
+                                    </div>
+                                    
+                                    {/* The Document Wrapper for Export */}
+                                    <div id="irtiqa-result-doc" className="bg-white border border-primary/20 rounded-lg p-8 relative">
+                                        {/* Header Spacer for Print/PDF (4.50 cm) */}
+                                        <div className="hidden print:block print-header-space w-full"></div>
+                                        
+                                        <div className="text-center mb-8 border-b-2 border-gold/30 pb-4">
+                                            <h3 className="text-2xl font-black text-primary mb-2">إشعار استحقاق مالي - برنامج ارتقاء</h3>
+                                            <p className="text-sm text-slate-500 font-bold">تاريخ الإصدار: {result.date}</p>
+                                        </div>
+
+                                        <div className="grid grid-cols-2 gap-y-4 gap-x-8 text-sm border-b border-primary/10 pb-6 mb-6 font-bold text-primary">
+                                            <div className="flex justify-between border-b border-primary/5 py-1.5"><span className="text-slate-500">اسم الطالب:</span> <span>{result.studentName}</span></div>
+                                            <div className="flex justify-between border-b border-primary/5 py-1.5"><span className="text-slate-500">رقم الملف:</span> <span className="font-mono text-slate-700">{result.fileNumber}</span></div>
+                                            <div className="flex justify-between border-b border-primary/5 py-1.5"><span className="text-slate-500">الجامعة:</span> <span className="text-slate-700">{result.university}</span></div>
+                                            <div className="flex justify-between border-b border-primary/5 py-1.5"><span className="text-slate-500">التخصص:</span> <span className="text-slate-700">{result.major}</span></div>
+                                            <div className="flex justify-between border-b border-primary/5 py-1.5"><span className="text-slate-500">الفصل/العام:</span> <span className="text-slate-700">{result.semester} | {result.academicYear}</span></div>
+                                            <div className="flex justify-between border-b border-primary/5 py-1.5"><span className="text-slate-500">المعدل:</span> <span className="font-black text-gold">{result.gpa} <span className="text-xs text-slate-400 font-normal">(من {result.gpaSystem})</span></span></div>
+                                        </div>
+
+                                        <div className="bg-slate-50 p-6 rounded-lg border border-primary/10">
+                                            <div className="flex justify-between items-center mb-4">
+                                                <p className="text-sm text-slate-500 font-bold">الحالة الاستحقاقية:</p>
+                                                <span className={`px-4 py-1 rounded-full text-sm font-black ${result.percentage > 0 ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{result.status}</span>
+                                            </div>
+                                            <div className="flex justify-between items-center mb-6">
+                                                <p className="text-sm text-slate-500 font-bold">نسبة الدعم المستحقة:</p>
+                                                <span className="text-2xl font-black text-primary">{result.percentage}%</span>
+                                            </div>
+                                            
+                                            <div className="grid grid-cols-3 gap-4 bg-white p-4 rounded-lg border border-primary/10 text-center shadow-sm">
+                                                <div>
+                                                    <p className="text-xs text-slate-500 font-bold mb-1">المبلغ الأصلي</p>
+                                                    <p className="font-black text-slate-700 text-base">{result.amount} ريال</p>
+                                                </div>
+                                                <div className="border-x border-primary/10">
+                                                    <p className="text-xs text-green-600 font-bold mb-1">مساهمة الجمعية</p>
+                                                    <p className="font-black text-green-600 text-base">{result.discount} ريال</p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-xs text-gold font-bold mb-1">المتبقي على الطالب</p>
+                                                    <p className="font-black text-gold text-base">{result.finalAmount} ريال</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        {/* Footer visible only in PDF/Print */}
+                                        <div className="hidden print-footer-export text-center text-xs text-slate-500 pt-8 mt-8 border-t border-slate-200 font-bold">
+                                            <p>جمعية سيهات للخدمات الاجتماعية (سعادة) - مسجلة برقم (73)</p>
+                                            <p className="mt-1">هاتف: 0138561062 | البريد الإلكتروني: ssinfo@saihatss.org | سيهات، محافظة القطيف، حي المنتزه</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Left Side: Rules Panel */}
+                        <div className="glass-card p-6 rounded-xl border-t-4 border-gold h-fit no-print">
+                            <h3 className="text-lg font-black text-primary mb-4 border-b border-primary/10 pb-3 flex items-center gap-2"><i className="fas fa-list-check text-gold"></i> معايير برنامج ارتقاء</h3>
+                            <div className="space-y-3 text-xs font-bold">
+                                <div className="bg-white p-3.5 rounded border border-l-4 border-l-green-500 shadow-sm flex flex-col gap-1">
+                                    <p className="font-black text-green-700 text-sm">تغطية 100%</p>
+                                    <p className="text-slate-500">المعدل لا يقل عن 4.75 (من 5) أو 3.75 (من 4)</p>
+                                </div>
+                                <div className="bg-white p-3.5 rounded border border-l-4 border-l-blue-400 shadow-sm flex flex-col gap-1">
+                                    <p className="font-black text-blue-700 text-sm">تغطية 75%</p>
+                                    <p className="text-slate-500">المعدل 4.50 - 4.74 (من 5) أو 3.50 - 3.74 (من 4)</p>
+                                </div>
+                                <div className="bg-white p-3.5 rounded border border-l-4 border-l-gold shadow-sm flex flex-col gap-1">
+                                    <p className="font-black text-gold text-sm">تغطية 50%</p>
+                                    <p className="text-slate-500">المعدل 4.00 - 4.49 (من 5) أو 3.00 - 3.49 (من 4)</p>
+                                </div>
+                                <div className="bg-white p-3.5 rounded border border-l-4 border-l-orange-400 shadow-sm flex flex-col gap-1">
+                                    <p className="font-black text-orange-600 text-sm">تغطية 25%</p>
+                                    <p className="text-slate-500">المعدل 3.00 - 3.99 (من 5) أو 2.00 - 2.99 (من 4)</p>
+                                </div>
+                                <div className="bg-white p-3.5 rounded border border-l-4 border-l-red-500 shadow-sm flex flex-col gap-1">
+                                    <p className="font-black text-red-600 text-sm">غير مستحق (0%)</p>
+                                    <p className="text-slate-500">المعدل أقل من 3.00 (من 5) أو أقل من 2.00 (من 4)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const TomouhView = ({ setView, appData, saveRecord }) => {
+            const [formData, setFormData] = useState({
+                studentName: '', fileNumber: '', service: 'مكافأة تفوق', schoolName: '', 
+                stage: '', grade: '', academicYear: '', percentage: ''
+            });
+            const [result, setResult] = useState(null);
+
+            const handleChange = (e) => setFormData({...formData, [e.target.name]: e.target.value});
+
+            const calculateTomouh = (e) => {
+                e.preventDefault();
+                const perc = parseFloat(formData.percentage);
+                const stage = formData.stage;
+                
+                if(isNaN(perc) || !stage) return;
+
+                let monthlyAmount = 0;
+                let status = "غير مستحق";
+
+                if (stage === 'الابتدائية') {
+                    if (perc >= 90) monthlyAmount = 100;
+                } else if (stage === 'المتوسطة') {
+                    if (perc >= 95) monthlyAmount = 250;
+                    else if (perc >= 90 && perc < 95) monthlyAmount = 200;
+                    else if (perc >= 85 && perc < 90) monthlyAmount = 150;
+                    else if (perc >= 80 && perc < 85) monthlyAmount = 100;
+                } else if (stage === 'الثانوية') {
+                    if (perc >= 95) monthlyAmount = 350;
+                    else if (perc >= 90 && perc < 95) monthlyAmount = 250;
+                    else if (perc >= 85 && perc < 90) monthlyAmount = 150;
+                    else if (perc >= 80 && perc < 85) monthlyAmount = 100;
+                }
+
+                if(monthlyAmount > 0) status = "مستحق";
+
+                const totalAmount = monthlyAmount * 10; 
+                
+                const res = { 
+                    ...formData, monthlyAmount, totalAmount, status, 
+                    program: 'طموح', date: new Date().toLocaleDateString('ar-SA'),
+                    id: Date.now()
+                };
+                setResult(res);
+                saveRecord('tomouh', res);
+            };
+
+            return (
+                <div className="container mx-auto px-6 py-8 flex-grow max-w-[1280px]">
+                    <div className="flex justify-between items-center mb-6 no-print">
+                        <h2 className="text-xl md:text-3xl font-black text-primary border-r-4 border-blueAlt pr-4">برنامج طموح - مكافأة التفوق للطلاب المتميزين</h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        {/* Right Form panel */}
+                        <div className="lg:col-span-2 glass-card p-8 rounded-xl border-t-4 border-blueAlt">
+                            <form onSubmit={calculateTomouh} className="grid grid-cols-1 md:grid-cols-2 gap-5 no-print">
+                                <div>
+                                    <label className="block text-xs font-black text-primary mb-1.5">اسم الطالب/ة الرباعي</label>
+                                    <input type="text" name="studentName" required onChange={handleChange} className="w-full p-2.5 premium-input outline-none text-sm font-semibold" />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-black text-primary mb-1.5">رقم الملف</label>
+                                    <input type="text" name="fileNumber" required onChange={handleChange} className="w-full p-2.5 premium-input outline-none text-sm font-semibold" />
+                                </div>
+                                
+                                <div>
+                                    <label className="block text-xs font-black text-primary mb-1.5">الخدمة</label>
+                                    <input type="text" name="service" value="مكافأة تفوق" readOnly className="w-full p-2.5 premium-input outline-none text-sm font-semibold opacity-60 bg-slate-100 cursor-not-allowed" />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-black text-primary mb-1.5">اسم المدرسة</label>
+                                    <input type="text" name="schoolName" required onChange={handleChange} className="w-full p-2.5 premium-input outline-none text-sm font-semibold" />
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-black text-primary mb-1.5">المرحلة الدراسية</label>
+                                    <select name="stage" required onChange={handleChange} className="w-full p-2.5 premium-input outline-none text-sm font-semibold">
+                                        <option value="">اختر المرحلة</option>
+                                        {appData.stages.map(s => <option key={s} value={s}>{s}</option>)}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-black text-primary mb-1.5">الصف الدراسي</label>
+                                    <select name="grade" required onChange={handleChange} disabled={!formData.stage} className="w-full p-2.5 premium-input outline-none text-sm font-semibold disabled:opacity-50">
+                                        <option value="">اختر الصف</option>
+                                        {formData.stage && appData.grades[formData.stage].map(s => <option key={s} value={s}>{s}</option>)}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-black text-primary mb-1.5">العام الدراسي</label>
+                                    <select name="academicYear" required onChange={handleChange} className="w-full p-2.5 premium-input outline-none text-sm font-semibold">
+                                        <option value="">اختر العام</option>
+                                        {appData.academicYears.map(s => <option key={s} value={s}>{s}</option>)}
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label className="block text-xs font-black text-primary mb-1.5">النسبة المئوية (%)</label>
+                                    <input type="number" step="0.01" max="100" min="0" name="percentage" required onChange={handleChange} className="w-full p-2.5 premium-input outline-none text-xl font-bold text-blueAlt bg-skyLight/30" dir="ltr" />
+                                </div>
+
+                                <div className="md:col-span-2 mt-2">
+                                    <button type="submit" className="w-full bg-blueAlt hover:bg-[#258b9d] text-white font-black py-3 rounded-lg shadow-md transition duration-200">
+                                        <i className="fas fa-calculator ml-2"></i> احسب قيمة المكافأة
+                                    </button>
+                                </div>
+                            </form>
+
+                            {/* Result Area */}
+                            {result && (
+                                <div className="mt-8 relative no-print">
+                                    <div className="flex gap-3 mb-4">
+                                        <button onClick={() => window.print()} className="flex-1 bg-white border border-blueAlt/30 text-blueAlt px-5 py-2.5 rounded text-sm font-black shadow-sm hover:bg-skyLight transition"><i className="fas fa-print ml-2"></i> طباعة القرار</button>
+                                        <button onClick={() => exportToPDF('tomouh-result-doc', `استحقاق_طموح_${result.studentName}`)} className="flex-1 bg-red-50 text-red-700 border border-red-200 px-5 py-2.5 rounded text-sm font-black shadow-sm hover:bg-red-100 transition"><i className="fas fa-file-pdf ml-2"></i> تصدير PDF</button>
+                                    </div>
+                                    
+                                    <div id="tomouh-result-doc" className="bg-white border border-primary/20 rounded-lg p-8 relative">
+                                        <div className="hidden print:block print-header-space w-full"></div>
+                                        
+                                        <div className="text-center mb-8 border-b-2 border-blueAlt/30 pb-4">
+                                            <h3 className="text-2xl font-black text-primary mb-2">قرار استحقاق مكافأة طموح</h3>
+                                            <p className="text-sm text-slate-500 font-bold">تاريخ الإصدار: {result.date}</p>
+                                        </div>
+
+                                        <div className="grid grid-cols-2 gap-y-4 gap-x-8 text-sm border-b border-primary/10 pb-6 mb-6 font-bold text-primary">
+                                            <div className="flex justify-between border-b border-primary/5 py-1.5"><span className="text-slate-500">اسم الطالب:</span> <span>{result.studentName}</span></div>
+                                            <div className="flex justify-between border-b border-primary/5 py-1.5"><span className="text-slate-500">رقم الملف:</span> <span className="font-mono text-slate-700">{result.fileNumber}</span></div>
+                                            <div className="flex justify-between border-b border-primary/5 py-1.5"><span className="text-slate-500">المدرسة:</span> <span className="text-slate-700">{result.schoolName}</span></div>
+                                            <div className="flex justify-between border-b border-primary/5 py-1.5"><span className="text-slate-500">الصف والمرحلة:</span> <span className="text-slate-700">{result.grade} ({result.stage})</span></div>
+                                            <div className="flex justify-between border-b border-primary/5 py-1.5"><span className="text-slate-500">العام الدراسي:</span> <span className="text-slate-700">{result.academicYear}</span></div>
+                                            <div className="flex justify-between border-b border-primary/5 py-1.5"><span className="text-slate-500">النسبة المئوية:</span> <span className="font-black text-blueAlt">{result.percentage}%</span></div>
+                                        </div>
+
+                                        <div className="bg-slate-50 p-6 rounded-lg border border-primary/10">
+                                            <div className="flex justify-between items-center mb-4">
+                                                <p className="text-sm text-slate-500 font-bold">حالة الاستحقاق:</p>
+                                                <span className={`px-4 py-1 rounded-full text-sm font-black ${result.totalAmount > 0 ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{result.status}</span>
+                                            </div>
+                                            
+                                            <div className="grid grid-cols-2 gap-4 mt-4 bg-white p-4 rounded-lg border border-primary/10 text-center shadow-sm">
+                                                <div>
+                                                    <p className="text-xs text-slate-500 font-bold mb-1">المكافأة الشهرية المقررة</p>
+                                                    <p className="font-black text-primary text-lg">{result.monthlyAmount} ريال</p>
+                                                </div>
+                                                <div className="border-r border-primary/10">
+                                                    <p className="text-xs text-green-600 font-bold mb-1">إجمالي المكافأة (10 أشهر)</p>
+                                                    <p className="font-black text-green-600 text-lg">{result.totalAmount} ريال</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div className="hidden print-footer-export text-center text-xs text-slate-500 pt-8 mt-8 border-t border-slate-200 font-bold">
+                                            <p>جمعية سيهات للخدمات الاجتماعية (سعادة) - مسجلة برقم (73)</p>
+                                            <p className="mt-1">هاتف: 0138561062 | البريد الإلكتروني: ssinfo@saihatss.org | سيهات، محافظة القطيف، حي المنتزه</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Left Side: Rules Panel */}
+                        <div className="glass-card p-6 rounded-xl border-t-4 border-blueAlt h-fit no-print text-xs font-semibold">
+                            <h3 className="text-lg font-black text-primary mb-4 border-b border-primary/10 pb-3 flex items-center gap-2"><i className="fas fa-list-alt text-blueAlt"></i> معايير مكافأة التفوق</h3>
+                            <p className="mb-4 text-slate-600 leading-relaxed bg-white p-3 rounded border border-primary/10 shadow-sm font-bold text-[11px]">
+                                تصرف مكافأة تفوق سنوية موزعة على 10 أشهر دراسية كاملة حسب المرحلة والنسبة المئوية المحققة للعام المنصرم.
+                            </p>
+                            
+                            <div className="space-y-4">
+                                <div className="bg-white p-3.5 rounded border border-l-4 border-l-green-400 shadow-sm">
+                                    <p className="font-black text-primary border-b border-primary/5 pb-1.5 mb-2 text-sm">المرحلة الابتدائية</p>
+                                    <p className="text-slate-600">من 90% فما فوق: <span className="font-bold text-green-600">100 ريال شهرياً</span></p>
+                                </div>
+                                <div className="bg-white p-3.5 rounded border border-l-4 border-l-blue-400 shadow-sm">
+                                    <p className="font-black text-primary border-b border-primary/5 pb-1.5 mb-2 text-sm">المرحلة المتوسطة</p>
+                                    <ul className="text-slate-600 space-y-1.5">
+                                        <li className="flex justify-between"><span>95% فما فوق:</span> <span className="font-bold text-blue-600">250 ريال</span></li>
+                                        <li className="flex justify-between"><span>90% - 94.99%:</span> <span className="font-bold text-blue-600">200 ريال</span></li>
+                                        <li className="flex justify-between"><span>85% - 89.99%:</span> <span className="font-bold text-blue-600">150 ريال</span></li>
+                                        <li className="flex justify-between"><span>80% - 84.99%:</span> <span className="font-bold text-blue-600">100 ريال</span></li>
+                                    </ul>
+                                </div>
+                                <div className="bg-white p-3.5 rounded border border-l-4 border-l-purple-400 shadow-sm">
+                                    <p className="font-black text-primary border-b border-primary/5 pb-1.5 mb-2 text-sm">المرحلة الثانوية</p>
+                                    <ul className="text-slate-600 space-y-1.5">
+                                        <li className="flex justify-between"><span>95% فما فوق:</span> <span className="font-bold text-purple-600">350 ريال</span></li>
+                                        <li className="flex justify-between"><span>90% - 94.99%:</span> <span className="font-bold text-purple-600">250 ريال</span></li>
+                                        <li className="flex justify-between"><span>85% - 89.99%:</span> <span className="font-bold text-purple-600">150 ريال</span></li>
+                                        <li className="flex justify-between"><span>80% - 84.99%:</span> <span className="font-bold text-purple-600">100 ريال</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const RecordsView = ({ setView, records, setRecords, triggerToast }) => {
+            const [confirmAction, setConfirmAction] = useState(null);
+
+            const handleDeleteRequest = (type, id) => {
+                setConfirmAction({ type, id, message: 'هل أنت متأكد من رغبتك في حذف هذا السجل نهائياً؟ لا يمكن التراجع عن هذه الخطوة.' });
+            };
+
+            const executeDelete = () => {
+                if (confirmAction) {
+                    const { type, id } = confirmAction;
+                    setRecords(prev => ({
+                        ...prev,
+                        [type]: prev[type].filter(r => r.id !== id)
+                    }));
+                    triggerToast('تم حذف السجل بنجاح.');
+                    setConfirmAction(null);
+                }
+            };
+
+            // TODO: In a real advanced app, we'd add an Edit Modal here. For simplicity in UI requested,
+            // we'll focus on full viewing and deletion. Adding a placeholder Toast for Edit to show capability.
+            const handleEditRequest = () => {
+                triggerToast('خاصية التعديل السريع للسجلات قيد التطوير في هذه النسخة.');
+            };
+
+            return (
+                <div className="container mx-auto px-6 py-8 flex-grow max-w-[1280px]">
+                    {confirmAction && (
+                        <ConfirmModal 
+                            message={confirmAction.message} 
+                            onConfirm={executeDelete} 
+                            onCancel={() => setConfirmAction(null)} 
+                        />
+                    )}
+
+                    <div className="flex justify-between items-center mb-6 text-primary no-print">
+                        <h2 className="text-xl md:text-3xl font-black border-r-4 border-blueMid pr-4">إدارة سجلات البرامج وتصدير التقارير</h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 text-primary">
+                        {/* Irtiqa Database Portal */}
+                        <div className="glass-card p-6 rounded-xl shadow-xl border-t-4 border-gold">
+                            <div className="flex justify-between items-center mb-4 border-b border-primary/10 pb-3 no-print">
+                                <h3 className="font-black text-primary text-lg flex items-center gap-2">
+                                    <i className="fas fa-graduation-cap text-gold"></i> سجلات ارتقاء
+                                </h3>
+                                <div className="flex gap-2">
+                                    <button onClick={() => exportTableToExcel('table-irtiqa', 'سجلات_برنامج_ارتقاء')} className="bg-green-50 text-green-700 border border-green-200 px-3 py-1.5 rounded text-xs font-black hover:bg-green-100 transition shadow-sm flex items-center gap-1.5"><i className="fas fa-file-excel"></i> Excel</button>
+                                    <button onClick={() => exportToPDF('print-irtiqa-wrap', 'تقرير_ارتقاء_الرسمي')} className="bg-red-50 text-red-700 border border-red-200 px-3 py-1.5 rounded text-xs font-black hover:bg-red-100 transition shadow-sm flex items-center gap-1.5"><i className="fas fa-file-pdf"></i> PDF</button>
+                                </div>
+                            </div>
+                            
+                            <div id="print-irtiqa-wrap" className="bg-white rounded-lg border border-primary/10 relative">
+                                <div className="hidden print:block print-header-space w-full"></div>
+                                <h2 className="hidden print:block text-center font-black text-xl mb-6 pb-2 border-b">التقرير الرسمي المعتمد لسجلات برنامج ارتقاء</h2>
+                                
+                                <div className="overflow-x-auto">
+                                    <table id="table-irtiqa" className="w-full text-xs text-right whitespace-nowrap">
+                                        <thead className="bg-skyLight text-primary border-b border-primary/20 font-black">
+                                            <tr>
+                                                <th className="p-3">الاسم</th>
+                                                <th className="p-3">رقم الملف</th>
+                                                <th className="p-3">المعدل</th>
+                                                <th className="p-3">الدعم %</th>
+                                                <th className="p-3">المستحق</th>
+                                                <th className="p-3 text-center no-print">إجراءات</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-primary/5 font-semibold">
+                                            {records.irtiqa.length === 0 && (
+                                                <tr><td colSpan="6" className="p-8 text-center text-slate-400 font-bold">لا توجد سجلات مدخلة حتى الآن</td></tr>
+                                            )}
+                                            {records.irtiqa.map((r) => (
+                                                <tr key={r.id} className="hover:bg-slate-50">
+                                                    <td className="p-3 text-primary">{r.studentName}</td>
+                                                    <td className="p-3 font-mono text-slate-600">{r.fileNumber}</td>
+                                                    <td className="p-3 font-black text-gold">{r.gpa}</td>
+                                                    <td className="p-3 font-black text-green-600">{r.percentage}%</td>
+                                                    <td className="p-3 font-black text-primary">{r.finalAmount} ر.س</td>
+                                                    <td className="p-3 text-center flex justify-center gap-2 no-print">
+                                                        <button onClick={handleEditRequest} className="text-blueMid hover:text-white hover:bg-blueMid bg-blue-50 border border-blue-200 p-1.5 rounded transition"><i className="fas fa-edit"></i></button>
+                                                        <button onClick={() => handleDeleteRequest('irtiqa', r.id)} className="text-red-500 hover:text-white hover:bg-red-500 bg-red-50 border border-red-200 p-1.5 rounded transition"><i className="fas fa-trash-alt"></i></button>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div className="hidden print-footer-export text-center text-xs text-slate-500 pt-8 mt-8 border-t border-slate-200 font-bold">
+                                    <p>جمعية سيهات للخدمات الاجتماعية (سعادة) - التقرير معتمد آلياً</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Tomouh Database Portal */}
+                        <div className="glass-card p-6 rounded-xl shadow-xl border-t-4 border-blueAlt">
+                            <div className="flex justify-between items-center mb-4 border-b border-primary/10 pb-3 no-print">
+                                <h3 className="font-black text-primary text-lg flex items-center gap-2">
+                                    <i className="fas fa-medal text-blueAlt"></i> سجلات طموح
+                                </h3>
+                                <div className="flex gap-2">
+                                    <button onClick={() => exportTableToExcel('table-tomouh', 'سجلات_برنامج_طموح')} className="bg-green-50 text-green-700 border border-green-200 px-3 py-1.5 rounded text-xs font-black hover:bg-green-100 transition shadow-sm flex items-center gap-1.5"><i className="fas fa-file-excel"></i> Excel</button>
+                                    <button onClick={() => exportToPDF('print-tomouh-wrap', 'تقرير_طموح_الرسمي')} className="bg-red-50 text-red-700 border border-red-200 px-3 py-1.5 rounded text-xs font-black hover:bg-red-100 transition shadow-sm flex items-center gap-1.5"><i className="fas fa-file-pdf"></i> PDF</button>
+                                </div>
+                            </div>
+                            
+                            <div id="print-tomouh-wrap" className="bg-white rounded-lg border border-primary/10 relative">
+                                <div className="hidden print:block print-header-space w-full"></div>
+                                <h2 className="hidden print:block text-center font-black text-xl mb-6 pb-2 border-b">التقرير الرسمي المعتمد لسجلات برنامج طموح</h2>
+                                
+                                <div className="overflow-x-auto">
+                                    <table id="table-tomouh" className="w-full text-xs text-right whitespace-nowrap">
+                                        <thead className="bg-skyLight text-primary border-b border-primary/20 font-black">
+                                            <tr>
+                                                <th className="p-3">الاسم</th>
+                                                <th className="p-3">المدرسة</th>
+                                                <th className="p-3">المرحلة</th>
+                                                <th className="p-3">النسبة</th>
+                                                <th className="p-3">الإجمالي</th>
+                                                <th className="p-3 text-center no-print">إجراءات</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-primary/5 font-semibold">
+                                            {records.tomouh.length === 0 && (
+                                                <tr><td colSpan="6" className="p-8 text-center text-slate-400 font-bold">لا توجد سجلات مدخلة حتى الآن</td></tr>
+                                            )}
+                                            {records.tomouh.map((r) => (
+                                                <tr key={r.id} className="hover:bg-slate-50">
+                                                    <td className="p-3 text-primary">{r.studentName}</td>
+                                                    <td className="p-3 text-slate-600">{r.schoolName}</td>
+                                                    <td className="p-3 text-slate-600">{r.stage}</td>
+                                                    <td className="p-3 font-black text-blueAlt">{r.percentage}%</td>
+                                                    <td className="p-3 font-black text-green-600">{r.totalAmount} ر.س</td>
+                                                    <td className="p-3 text-center flex justify-center gap-2 no-print">
+                                                        <button onClick={handleEditRequest} className="text-blueMid hover:text-white hover:bg-blueMid bg-blue-50 border border-blue-200 p-1.5 rounded transition"><i className="fas fa-edit"></i></button>
+                                                        <button onClick={() => handleDeleteRequest('tomouh', r.id)} className="text-red-500 hover:text-white hover:bg-red-500 bg-red-50 border border-red-200 p-1.5 rounded transition"><i className="fas fa-trash-alt"></i></button>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div className="hidden print-footer-export text-center text-xs text-slate-500 pt-8 mt-8 border-t border-slate-200 font-bold">
+                                    <p>جمعية سيهات للخدمات الاجتماعية (سعادة) - التقرير معتمد آلياً</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const AdminView = ({ setView, appData, setAppData, triggerToast }) => {
+            const [isLogged, setIsLogged] = useState(false);
+            const [creds, setCreds] = useState({ user: '', pass: '' });
+            const [error, setError] = useState('');
+
+            const handleLogin = (e) => {
+                e.preventDefault();
+                if (creds.user === 'admin_2005' && creds.pass === 'admin_200526') {
+                    setIsLogged(true);
+                    setError('');
+                } else {
+                    setError('بيانات الدخول غير صحيحة، يرجى المحاولة.');
+                }
+            };
+
+            const ListEditor = ({ title, listKey, subKey }) => {
+                const [newItem, setNewItem] = useState('');
+                const list = subKey ? appData[listKey][subKey] : appData[listKey];
+
+                const add = () => {
+                    if(!newItem.trim()) return;
+                    const newData = {...appData};
+                    if(subKey) newData[listKey][subKey] = [...list, newItem.trim()];
+                    else newData[listKey] = [...list, newItem.trim()];
+                    setAppData(newData);
+                    setNewItem('');
+                    triggerToast(`تمت الإضافة بنجاح.`);
+                };
+
+                const remove = (idx) => {
+                    const newData = {...appData};
+                    if(subKey) newData[listKey][subKey] = list.filter((_, i) => i !== idx);
+                    else newData[listKey] = list.filter((_, i) => i !== idx);
+                    setAppData(newData);
+                    triggerToast(`تم الحذف من القائمة.`);
+                };
+
+                return (
+                    <div className="bg-white p-4 rounded-lg border border-primary/10 mb-4 shadow-sm font-semibold text-primary">
+                        <h4 className="font-black text-primary text-xs mb-3 flex items-center justify-between border-b border-primary/5 pb-2">
+                            <span>{title}</span>
+                            <span className="bg-skyLight text-primary text-[10px] px-2 py-0.5 rounded-full">{list.length}</span>
+                        </h4>
+                        <div className="flex gap-2 mb-3">
+                            <input type="text" value={newItem} onChange={e => setNewItem(e.target.value)} className="border border-primary/20 p-2 flex-grow rounded text-xs outline-none focus:border-gold transition" placeholder="عنصر جديد..." />
+                            <button onClick={add} className="bg-primary hover:bg-primaryLight text-white px-3 py-1.5 rounded text-xs font-black transition"><i className="fas fa-plus"></i></button>
+                        </div>
+                        <ul className="max-h-40 overflow-y-auto space-y-1.5 pr-1">
+                            {list.map((item, i) => (
+                                <li key={i} className="flex justify-between items-center bg-slate-50 p-2 rounded text-xs border border-slate-100 hover:border-primary/20 transition">
+                                    <span className="text-slate-700">{item}</span> 
+                                    <button onClick={() => remove(i)} className="text-red-400 hover:text-red-600 p-1 bg-white rounded shadow-sm"><i className="fas fa-trash-alt text-[10px]"></i></button>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )
+            };
+
+            if (!isLogged) return (
+                <div className="flex-grow flex items-center justify-center p-6">
+                    <div className="bg-white p-8 rounded-xl shadow-2xl max-w-sm w-full border-t-4 border-gold relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-16 h-16 bg-skyLight rounded-bl-full -z-10"></div>
+                        <div className="text-center mb-6">
+                            <div className="w-16 h-16 mx-auto bg-primary text-white rounded-full flex items-center justify-center text-2xl mb-4 shadow-md">
+                                <i className="fas fa-shield-alt"></i>
+                            </div>
+                            <h2 className="text-xl font-black text-primary">تسجيل دخول الإدارة</h2>
+                        </div>
+                        {error && <p className="text-red-600 text-center mb-4 text-xs font-bold bg-red-50 p-2.5 rounded border border-red-500/20">{error}</p>}
+                        <form onSubmit={handleLogin} className="space-y-4 relative z-10">
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1.5">اسم المستخدم</label>
+                                <input type="text" required onChange={e=>setCreds({...creds, user: e.target.value})} className="w-full p-2.5 rounded border-2 border-slate-100 focus:border-gold outline-none text-left font-mono text-sm transition" dir="ltr" />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
+                                <input type="password" required onChange={e=>setCreds({...creds, pass: e.target.value})} className="w-full p-2.5 rounded border-2 border-slate-100 focus:border-gold outline-none text-left font-mono text-sm transition" dir="ltr" />
+                            </div>
+                            <button type="submit" className="w-full bg-primary hover:bg-primaryLight text-white font-black py-3 rounded-lg transition shadow-md mt-2">دخول آمن</button>
+                        </form>
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="container mx-auto px-6 py-8 flex-grow max-w-[1280px]">
+                    <div className="flex justify-between items-center mb-8 text-primary">
+                        <h2 className="text-xl md:text-3xl font-black border-r-4 border-gold pr-4">لوحة الإدارة - إعدادات النظام</h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div className="glass-card p-6 rounded-xl border-t-4 border-gold">
+                            <h3 className="font-black text-md mb-5 text-primary flex items-center gap-2"><i className="fas fa-graduation-cap text-gold"></i> قوائم ارتقاء</h3>
+                            <ListEditor title="الخدمات الدراسية" listKey="irtiqaServices" />
+                            <ListEditor title="الجامعات والمعاهد" listKey="universities" />
+                            <ListEditor title="التخصصات العلمية" listKey="majors" />
+                        </div>
+                        <div className="glass-card p-6 rounded-xl border-t-4 border-blueAlt">
+                            <h3 className="font-black text-md mb-5 text-primary flex items-center gap-2"><i className="fas fa-medal text-blueAlt"></i> قوائم طموح</h3>
+                            <ListEditor title="المراحل الدراسية" listKey="stages" />
+                            <ListEditor title="صفوف الابتدائية" listKey="grades" subKey="الابتدائية" />
+                            <ListEditor title="صفوف المتوسطة" listKey="grades" subKey="المتوسطة" />
+                            <ListEditor title="صفوف الثانوية" listKey="grades" subKey="الثانوية" />
+                        </div>
+                        <div className="glass-card p-6 rounded-xl border-t-4 border-primary">
+                            <h3 className="font-black text-md mb-5 text-primary flex items-center gap-2"><i className="fas fa-globe text-primaryLight"></i> القوائم المشتركة</h3>
+                            <ListEditor title="الفصول الدراسية" listKey="semesters" />
+                            <ListEditor title="الأعوام الدراسية" listKey="academicYears" />
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [view, setView] = useState('home'); 
+            const [appData, setAppData] = useState(DEFAULT_DATA);
+            const [records, setRecords] = useState({ irtiqa: [], tomouh: [] });
+            const [toastMessage, setToastMessage] = useState(null);
+
+            const saveRecord = (type, record) => {
+                setRecords(prev => ({
+                    ...prev,
+                    [type]: [...prev[type], record]
+                }));
+            };
+
+            const triggerToast = (msg) => setToastMessage(msg);
+
+            // حفظ واسترجاع من الـ LocalStorage (اختياري، يضيف واقعية)
+            useEffect(() => {
+                const saved = localStorage.getItem('saihat_records');
+                if(saved) setRecords(JSON.parse(saved));
+            }, []);
+            useEffect(() => {
+                localStorage.setItem('saihat_records', JSON.stringify(records));
+            }, [records]);
+
+            return (
+                <div className="flex flex-col min-h-screen relative w-full">
+                    {toastMessage && (
+                        <ToastModal message={toastMessage} onClose={() => setToastMessage(null)} />
+                    )}
+                    
+                    <div className="no-print w-full flex-grow flex flex-col">
+                        <Header view={view} setView={setView} />
+                        
+                        <main className="flex-grow flex flex-col w-full relative z-10">
+                            {view === 'home' && <HomeView setView={setView} />}
+                            {view === 'irtiqa' && <IrtiqaView setView={setView} appData={appData} saveRecord={saveRecord} />}
+                            {view === 'tomouh' && <TomouhView setView={setView} appData={appData} saveRecord={saveRecord} />}
+                            {view === 'admin' && <AdminView setView={setView} appData={appData} setAppData={setAppData} triggerToast={triggerToast} />}
+                            {view === 'records' && <RecordsView setView={setView} records={records} setRecords={setRecords} triggerToast={triggerToast} />}
+                        </main>
+
+                        <Footer />
+                    </div>
+                    {/* Render blank space and contents cleanly during document printing */}
+                    <div id="print-section" className="hidden print:block w-full h-full bg-white"></div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
